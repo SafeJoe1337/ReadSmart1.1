@@ -1,12 +1,17 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:readsmart/reader_screen.dart';
+import 'package:readsmart/bookmark_provider.dart';
+import 'package:readsmart/bookmarks_screen.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => ThemeProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => ThemeProvider()),
+        ChangeNotifierProvider(create: (context) => BookmarkProvider()),
+      ],
       child: const MyApp(),
     ),
   );
@@ -83,6 +88,17 @@ class BookListScreen extends StatelessWidget {
         title: const Text('ReadSmart'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.bookmark),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const BookmarksScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.brightness_6),
             onPressed: () {
               Provider.of<ThemeProvider>(context, listen: false).toggleTheme();
@@ -93,11 +109,17 @@ class BookListScreen extends StatelessWidget {
       body: ListView.builder(
         itemCount: 5, // Placeholder for actual book list
         itemBuilder: (context, index) {
+          final bookTitle = 'eBook Title ${index + 1}';
           return ListTile(
-            title: Text('eBook Title ${index + 1}'),
+            title: Text(bookTitle),
             subtitle: Text('Author Name ${index + 1}'),
             onTap: () {
-              // Navigate to eBook reader screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ReaderScreen(bookTitle: bookTitle),
+                ),
+              );
             },
           );
         },
